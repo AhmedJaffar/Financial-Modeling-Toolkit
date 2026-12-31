@@ -1,19 +1,24 @@
 def circular_references(dependencies):
     """Return cycle paths in an explicitly supplied dependency graph."""
-    visited, active, path, cycles = set(), set(), [], []
-    def visit(node):
-        if node in active:
-            cycles.append(tuple(path[path.index(node):] + [node]))
-            return
-        if node in visited:
-            return
-        active.add(node)
-        path.append(node)
-        for child in dependencies.get(node, ()):
-            visit(child)
-        path.pop()
-        active.remove(node)
-        visited.add(node)
-    for node in dependencies:
-        visit(node)
+    visited, cycles = set(), []
+    for root in dependencies:
+        if root in visited:
+            continue
+        # Explicit stack: long dependency chains would exceed Python's recursion limit.
+        path, position = [root], {root: 0}
+        children = [iter(dependencies.get(root, ()))]
+        while path:
+            for child in children[-1]:
+                if child in position:
+                    cycles.append(tuple(path[position[child]:] + [child]))
+                elif child not in visited:
+                    position[child] = len(path)
+                    path.append(child)
+                    children.append(iter(dependencies.get(child, ())))
+                    break
+            else:
+                node = path.pop()
+                children.pop()
+                del position[node]
+                visited.add(node)
     return cycles

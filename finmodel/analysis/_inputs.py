@@ -12,10 +12,16 @@ def positive_integer(value, name):
         raise ValueError(f"{name} must be a positive integer")
     return value
 
+def constant(values):
+    """True when variation is only floating-point noise around one return."""
+    return bool(np.ptp(values) <= 1e-14)
+
 def covariance(values):
     cov = array(values, 2, "covariance")
-    if cov.shape[0] != cov.shape[1] or not np.allclose(cov, cov.T, atol=1e-12):
+    # Tolerances follow the matrix's own scale: daily covariances can be 1e-6 or less.
+    scale = np.linalg.norm(cov)
+    if cov.shape[0] != cov.shape[1] or not np.allclose(cov, cov.T, atol=1e-12 * scale):
         raise ValueError("Covariance must be square and symmetric")
-    if np.linalg.eigvalsh(cov).min() < -1e-10 * max(1, np.linalg.norm(cov)):
+    if np.linalg.eigvalsh(cov).min() < -1e-10 * scale:
         raise ValueError("Covariance must be positive semidefinite")
     return cov

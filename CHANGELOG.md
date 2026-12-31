@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Fix `minimum_variance` returning equal weights when variances are very small.
+- Fix `bond_yield` failing with a division by zero on bonds with hundreds of coupons.
+- Fix `audit()` reporting rounding as errors in models with very large amounts.
+- Report no Sharpe ratio for constant returns instead of an enormous one.
+- Reject indefinite covariance matrices at any scale.
+- Vary currency amounts by 10% in default sensitivity axes, instead of by one cent.
+- Explain what is missing when importing a workbook this toolkit did not create, and
+  accept model names that start with "=".
+- Handle dependency chains of any length in `circular_references`.
+
 ## 0.3.0
 
 - Add OAS/EWMA covariance, convex risk budgeting, Black–Litterman, and sparse CVaR.
