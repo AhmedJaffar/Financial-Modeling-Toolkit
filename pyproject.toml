@@ -1,12 +1,14 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "financial-modeling-toolkit"
 version = "0.3.0"
 description = "Integrated financial forecasts, DCF valuation, and model controls"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
 [project.optional-dependencies]
 excel = ["openpyxl>=3.1"]
 quant = ["numpy>=1.24", "scipy>=1.10"]

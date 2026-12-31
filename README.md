@@ -1,9 +1,10 @@
 # Financial Modeling Toolkit
 
-A Python library for corporate-finance modeling and quantitative investment research.
-Version 0.3 adds advanced statistical research, allocation, and execution models
-on top of portfolio construction, backtesting, risk, factors, derivatives,
-fixed income, and stochastic valuation alongside integrated financial statements.
+[![Tests](https://github.com/AhmedJaffar/Financial-Modeling-Toolkit/actions/workflows/tests.yml/badge.svg)](https://github.com/AhmedJaffar/Financial-Modeling-Toolkit/actions/workflows/tests.yml)
+
+A Python library that forecasts a company's three financial statements, values it
+with a DCF, and exports the result to Excel. It also has tools for portfolio
+construction, backtesting, risk, options, bonds and trade execution.
 
 ## Install
 
@@ -99,12 +100,15 @@ Modules are grouped under `statements`, `valuation`, `forecasting`, `debt`,
 
 ## Roadmap
 
-Further development: detailed working capital, revolver facilities, investment
-returns, formula-aware Excel adapters, and a separate Canadian tax extension with
-rules versioned by tax year (CCA and project economics).
-Detailed working capital, revolvers, investment-return models, formula-aware Excel adapters,
-and Canadian tax rules are planned rather than implemented. This toolkit is a
-modeling aid; validate assumptions and results before relying on them.
+Not implemented yet:
+
+- Separate receivables, inventory and payables
+- Revolving credit facilities
+- Investment-return models
+- Excel import that understands formulas
+- Canadian tax rules (CCA), versioned by tax year
+
+This toolkit is a modeling aid. Check assumptions and results before relying on them.
 
 MIT licensed. See LICENSE.
 
