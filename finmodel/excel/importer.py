@@ -5,6 +5,9 @@ def from_excel(cls, path):
     from openpyxl import load_workbook
     wb = load_workbook(path, read_only=True, data_only=False)
     try:
+        missing = [sheet for sheet in ("Assumptions", "Opening") if sheet not in wb.sheetnames]
+        if missing:
+            raise ValueError(f"Not a finmodel workbook; missing sheets: {', '.join(missing)}")
         def pairs(sheet):
             result = {}
             for row in wb[sheet].iter_rows(values_only=True):
@@ -13,13 +16,16 @@ def from_excel(cls, path):
                     continue
                 if key in result:
                     raise ValueError(f"Duplicate workbook input: {key}")
-                if isinstance(value, str) and value.startswith("="):
+                # The model name is text, so a leading "=" there is not a formula.
+                if key != "name" and isinstance(value, str) and value.startswith("="):
                     raise ValueError("Input formulas are unsupported; supply numeric values")
                 result[key] = value
             return result
         inputs = pairs("Assumptions")
-        if inputs.pop("finmodel_schema") != 1:
+        if inputs.pop("finmodel_schema", None) != 1:
             raise ValueError("Unsupported workbook schema")
+        if "name" not in inputs or "years" not in inputs:
+            raise ValueError("Workbook is missing the model name or forecast years")
         name, years = inputs.pop("name"), inputs.pop("years")
         drivers = {}
         if "Drivers" in wb.sheetnames:

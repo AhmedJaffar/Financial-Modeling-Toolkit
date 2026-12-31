@@ -118,8 +118,13 @@ class FinancialModel:
         fields = asdict(self.assumptions)
         if row not in fields or column not in fields:
             raise ValueError("Unknown sensitivity assumption")
-        rows = row_values if row_values is not None else [fields[row] + d for d in (-0.01, 0, 0.01)]
-        cols = column_values if column_values is not None else [fields[column] + d for d in (-0.005, 0, 0.005)]
+        def default_axis(name, step):
+            value = fields[name]
+            if name in ("revenue", "annual_debt_repayment"):  # currency amounts, not rates
+                return [value * factor for factor in (0.9, 1.0, 1.1)]
+            return [value - step, value, value + step]
+        rows = row_values if row_values is not None else default_axis(row, 0.01)
+        cols = column_values if column_values is not None else default_axis(column, 0.005)
         return {(r, c): self.scenario("Sensitivity", {row: r, column: c}).enterprise_value() for r in rows for c in cols}
     def audit(self, tolerance=1e-6):
         from .validation.model_checks import audit_model

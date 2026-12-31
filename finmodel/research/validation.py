@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 import numpy as np
 from scipy.stats import norm
-from ..analysis._inputs import array, positive_integer
+from ..analysis._inputs import array, constant, positive_integer
 
 @dataclass(frozen=True)
 class PurgedFold:
@@ -36,7 +36,7 @@ def probabilistic_sharpe(returns,benchmark=0.0):
     Uses population skewness and raw kurtosis. Assumes IID returns.
     """
     r=array(returns,1,"returns")
-    if len(r)<4 or not np.isfinite(benchmark) or r.std(ddof=1)==0:
+    if len(r)<4 or not np.isfinite(benchmark) or constant(r):
         raise ValueError("Need >=4 nonconstant observations and finite benchmark")
     sr=float(r.mean()/r.std(ddof=1))
     z=(r-r.mean())/r.std(ddof=0)

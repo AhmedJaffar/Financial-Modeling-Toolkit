@@ -37,4 +37,12 @@ def bond_yield(price, face, coupon_rate, years, frequency=2):
         high *= 2
     if f(high) > 0:
         raise ValueError("Could not bracket bond yield")
-    return float(brentq(f, -0.99 * frequency, high))
+    # Shrink the per-period discount base gradually. Starting at a base near zero
+    # underflows to a division by zero once a bond has a few hundred coupons.
+    base = 1.0
+    while f((base - 1) * frequency) < 0 and base > 1e-6:
+        base *= 0.9
+    low = (base - 1) * frequency
+    if f(low) < 0:
+        raise ValueError("Could not bracket bond yield")
+    return float(brentq(f, low, high))

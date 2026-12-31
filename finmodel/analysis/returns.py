@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 import numpy as np
-from ._inputs import array, positive_integer
+from ._inputs import array, constant, positive_integer
 
 @dataclass(frozen=True)
 class Performance:
@@ -24,7 +24,7 @@ def performance(returns, periods_per_year=252, annual_risk_free=0.0):
         raise ValueError("Need at least two returns > -100% and a valid risk-free rate")
     wealth = np.r_[1.0, np.cumprod(1 + r)]
     excess = r - ((1 + annual_risk_free) ** (1 / periods_per_year) - 1)
-    vol = float(np.std(r, ddof=1) * np.sqrt(periods_per_year))
+    vol = 0.0 if constant(r) else float(np.std(r, ddof=1) * np.sqrt(periods_per_year))
     downside = float(np.sqrt(np.mean(np.minimum(excess, 0) ** 2)) * np.sqrt(periods_per_year))
     numerator = float(np.mean(excess) * periods_per_year)
     return Performance(float(wealth[-1] - 1), float(wealth[-1] ** (periods_per_year / len(r)) - 1),
